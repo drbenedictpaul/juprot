@@ -17,21 +17,93 @@ module JuProtGUI
     include(joinpath(LIB_PATH, "output_results.jl"))
     include(joinpath(LIB_PATH, "detect_hbonds.jl"))
     
-    function get_ligand_names(p)
+    function get_ligand_options(p)
         try
-            if !isfile(p); return ["ERROR: File missing at $p"]; end
-            plip=pyimport("plip.structure.preparation"); mol=plip.PDBComplex(); mol.load_pdb(p); l=Set{String}()
-            if PythonCall.pyhasattr(mol,"ligands")&&mol.ligands!==PythonCall.pybuiltins.None
+            if !isfile(p)
+                return [(value="", label="ERROR: File missing at $p")]
+            end
+            plip = pyimport("plip.structure.preparation")
+            mol = plip.PDBComplex()
+            mol.load_pdb(p)
+
+            raw_sites = []
+            if PythonCall.pyhasattr(mol, "ligands") && mol.ligands !== PythonCall.pybuiltins.None
                 for r in mol.ligands
-                    if PythonCall.pyhasattr(r,"hetid"); n_py=r.hetid; if n_py!==PythonCall.pybuiltins.None; n=pyconvert(String,n_py); if !isempty(n)&&n!="HOH"; push!(l,n); end; end; end
+                    if PythonCall.pyhasattr(r, "hetid") && r.hetid !== PythonCall.pybuiltins.None
+                        hetid = strip(pyconvert(String, r.hetid))
+                        if isempty(hetid) || hetid == "HOH"
+                            continue
+                        end
+                        chain = (PythonCall.pyhasattr(r, "chain") && r.chain !== PythonCall.pybuiltins.None) ? strip(pyconvert(String, r.chain)) : ""
+                        pos = (PythonCall.pyhasattr(r, "position") && r.position !== PythonCall.pybuiltins.None) ? pyconvert(Int, r.position) : 0
+                        site_key = "$(hetid):$(chain):$(pos)"
+                        members = _extract_members(r)
+                        is_comp = _is_composite_ligand(r, members)
+                        ch_disp = isempty(chain) ? "_" : chain
+
+                        ring_count = 0
+                        if !is_comp && length(members) == 1 && PythonCall.pyhasattr(r, "mol") && r.mol !== PythonCall.pybuiltins.None
+                            ring_count = length(detect_sugar_rings(r.mol.OBMol))
+                        end
+
+                        lbl = if is_comp
+                            seq = _format_composite_sequence(members)
+                            "Composite Glycan: $(seq) ($(length(members)) units, Chain $(ch_disp))"
+                        elseif ring_count >= 2
+                            "$(hetid) (Chain $(ch_disp), Pos $(pos) — $(ring_count) sugar rings detected)"
+                        else
+                            "$(hetid) (Chain $(ch_disp), Pos $(pos))"
+                        end
+
+                        push!(raw_sites, (value=site_key, label=lbl, hetid=hetid, chain=ch_disp, pos=pos, is_comp=is_comp))
+                    end
                 end
             end
-            if isempty(l)&&PythonCall.pyhasattr(mol,"res_het")
-                for r in mol.res_het; if PythonCall.pyhasattr(r,"hetid"); n=pyconvert(String,r.hetid); if !isempty(n)&&n!="HOH"; push!(l,n); end; end; end
+
+            if isempty(raw_sites)
+                return [(value="", label="No Ligands Detected")]
             end
-            if isempty(l); return ["No Ligands Detected"]; end
-            return collect(l)
-        catch e; err_msg = sprint(showerror, e); return ["ERROR: $err_msg"]; end
+
+            # Disambiguate any duplicate composite labels on the same chain by appending Pos
+            label_counts = Dict{String, Int}()
+            for s in raw_sites
+                label_counts[s.label] = get(label_counts, s.label, 0) + 1
+            end
+
+            # Count occurrences per base HETID for aggregate "ALL <HETID> sites" options
+            hetid_counts = Dict{String, Int}()
+            for s in raw_sites
+                hetid_counts[s.hetid] = get(hetid_counts, s.hetid, 0) + 1
+            end
+
+            # Build final ordered dropdown options (group by hetid preserving discovery order)
+            options = NamedTuple{(:value, :label), Tuple{String, String}}[]
+            seen_hetids = Set{String}()
+            for s in raw_sites
+                if s.hetid in seen_hetids
+                    continue
+                end
+                push!(seen_hetids, s.hetid)
+                group = [x for x in raw_sites if x.hetid == s.hetid]
+                sort!(group, by = x -> (x.chain, x.pos, x.value))
+                for x in group
+                    final_lbl = (label_counts[x.label] > 1 && x.is_comp) ? "$(x.label) [Pos $(x.pos)]" : x.label
+                    push!(options, (value=x.value, label=final_lbl))
+                end
+                if length(group) >= 2
+                    push!(options, (value="ALL:$(s.hetid)", label="ALL $(s.hetid) sites ($(length(group)) sites)"))
+                end
+            end
+
+            return options
+        catch e
+            err_msg = sprint(showerror, e)
+            return [(value="", label="ERROR: $err_msg")]
+        end
+    end
+
+    function get_ligand_names(p)
+        return [opt.label for opt in get_ligand_options(p)]
     end
     
     function process_pdb_files(p1, p2, l1, l2)
@@ -203,24 +275,25 @@ module JuProtGUI
 </footer>
 
      </body></html>
-     """)
+     """, forceparse=false)
     end
     
     route("/select-ligands", method=POST) do
         first_payload=haskey(filespayload(),"first_pdb") ? filespayload("first_pdb") : nothing;
         second_payload=haskey(filespayload(),"second_pdb") ? filespayload("second_pdb") : nothing
-        f_id=postpayload(:first_pdb_id,""); s_id=postpayload(:second_pdb_id,"")
+        f_id=uppercase(strip(postpayload(:first_pdb_id,""))); s_id=uppercase(strip(postpayload(:second_pdb_id,"")))
         mkpath(OUTPUT_DIR); tp1=""; tp2=""; fn1=""; fn2=""
         try
             if !isempty(f_id); tp1=joinpath(OUTPUT_DIR,"$(f_id).pdb"); Downloads.download("https://files.rcsb.org/download/$(f_id).pdb",tp1); fn1="$(f_id).pdb"
             elseif first_payload!==nothing&&!isempty(first_payload.data); tp1=joinpath(OUTPUT_DIR,"temp_first_"*string(randn())[3:8]*".pdb"); write(tp1,first_payload.data); fn1=first_payload.name
-            else; return html("<h1>Error</h1><p>No input for first complex.</p>"); end
+            else; return html("<h1>Error</h1><p>No input for first complex.</p>", forceparse=false); end
             if !isempty(s_id); tp2=joinpath(OUTPUT_DIR,"$(s_id).pdb"); Downloads.download("https://files.rcsb.org/download/$(s_id).pdb",tp2); fn2="$(s_id).pdb"
             elseif second_payload!==nothing&&!isempty(second_payload.data); tp2=joinpath(OUTPUT_DIR,"temp_second_"*string(randn())[3:8]*".pdb"); write(tp2,second_payload.data); fn2=second_payload.name
-            else; return html("<h1>Error</h1><p>No input for second complex.</p>"); end
-            lig1=get_ligand_names(tp1); lig2=get_ligand_names(tp2)
-            if isempty(lig1)&&isempty(lig2); return html("<h1>Error</h1><p>No ligands found.</p>"); end
-            opt1=join(["<option value='$l'>$l</option>" for l in lig1],""); opt2=join(["<option value='$l'>$l</option>" for l in lig2],"")
+            else; return html("<h1>Error</h1><p>No input for second complex.</p>", forceparse=false); end
+            lig1=get_ligand_options(tp1); lig2=get_ligand_options(tp2)
+            if isempty(lig1)&&isempty(lig2); return html("<h1>Error</h1><p>No ligands found.</p>", forceparse=false); end
+            opt1=join(["<option value=\"$(_html_escape(l.value))\">$(_html_escape(l.label))</option>" for l in lig1],"")
+            opt2=join(["<option value=\"$(_html_escape(l.value))\">$(_html_escape(l.label))</option>" for l in lig2],"")
             
             html_body="""<!DOCTYPE html><html><head><title>juProt: Select Ligands</title><link rel="icon" href="/img/favicon.ico" type="image/x-icon">
             <style>
@@ -287,8 +360,8 @@ module JuProtGUI
     </p>
 </footer>
             </body></html>"""
-            return html(html_body)
-        catch e; return html("<h1>Error</h1><p>$(sprint(showerror,e))</p>"); end
+            return html(html_body, forceparse=false)
+        catch e; return html("<h1>Error</h1><p>$(sprint(showerror,e))</p>", forceparse=false); end
     end
 
     route("/analyze", method=POST) do
@@ -297,7 +370,7 @@ module JuProtGUI
         
         result = process_pdb_files(p1, p2, l1, l2)
         
-        if haskey(result, "error"); return html("<h1>Error</h1><p>$(result["error"])</p>"); end
+        if haskey(result, "error"); return html("<h1>Error</h1><p>$(result["error"])</p>", forceparse=false); end
         
         ss = replace(result["summary"], "&"=>"&amp;", "<"=>"&lt;", ">"=>"&gt;", "\n"=>"<br>")
         
@@ -340,7 +413,7 @@ module JuProtGUI
 
         </body></html>
         """
-        return html(html_body)
+        return html(html_body, forceparse=false)
     end
     
     route("/how-to-use") do
