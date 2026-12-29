@@ -27,6 +27,7 @@ COPY --from=conda_builder /opt/conda/envs/bio /opt/conda/envs/bio
 ENV JULIA_CONDAPKG_BACKEND=Null
 ENV JULIA_PYTHONCALL_EXE=/opt/conda/envs/bio/bin/python
 ENV GKSwstype=100
+ENV JULIA_CPU_TARGET="generic"
 ENV GENIE_ENV=prod
 ENV PORT=8888
 
@@ -35,7 +36,7 @@ ENV PORT=8888
 COPY Project.toml Manifest.toml ./
 
 # 2. Install all Julia dependencies. This step will be cached.
-RUN julia -e 'using Pkg; Pkg.instantiate()'
+RUN julia --project=. -e 'using Pkg; Pkg.instantiate()'
 
 # 3. Copy THE ENTIRE application context (all source code, public files, etc.)
 COPY . .
