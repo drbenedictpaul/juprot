@@ -455,6 +455,7 @@ module JuProtGUI
                     <li>An <b>Analytical Summary</b> for a quick overview of key statistics.</li>
                     <li>An <b>Interaction Count Profile</b> (bar chart) for a quantitative comparison of interactions per residue.</li>
                     <li>A <b>2D Spatial Pocket Projection</b>, which is a geometric map revealing the physical shape of the binding site.</li>
+                    <li><b>Protein&ndash;Glycan &amp; Multi-Unit Ligand Resolution (v3):</b> Identifies individual monosaccharide subunits (e.g., <code>MAN 1</code>, <code>MAN 2</code>, <code>MAN 3</code>) or automatically detected sugar rings (via OpenBabel for merged docked glycans such as AutoDock Vina <code>UNL 1</code>), along with exact interacting ligand and protein atoms, bond distances (&Aring;), and branched multi-unit 2D spatial pocket projections.</li>
                     <li>Downloadable <b>CSV files</b> (Comparison Table and Detailed Interactions) for offline analysis.</li>
                 </ul>
             </li>
@@ -479,7 +480,11 @@ module JuProtGUI
         <p><b>Scenario:</b> You have multiple potential binding poses for a ligand from molecular docking.</p>
         <p><b>How juProt Helps:</b> Compare the interaction profile of a docked pose against an experimental structure (if available) to assess interaction consistency.</p>
 
-        <h3>5. Educational Purposes</h3>
+        <h3>5. Analyzing Protein&ndash;Glycan &amp; Multivalent Lectin Interactions</h3>
+        <p><b>Scenario:</b> You are studying carbohydrate-binding proteins or multivalent lectins bound to branched oligosaccharides or multiple sugar sites (e.g., Griffithsin recognizing high-mannose glycans such as <code>3LL2</code>, <code>2HYQ</code>, or <code>2GUC</code>).</p>
+        <p><b>How juProt Helps:</b> juProt resolves exactly which individual monosaccharide subunits (or OpenBabel-detected sugar rings in merged docked glycans) and specific ligand atoms engage each protein residue, reports per-subunit breakdowns and bond distances (&Aring;), supports single-site or aggregate &ldquo;ALL sites&rdquo; multivalent comparisons, and maps branched multi-unit glycan topologies directly onto the 2D spatial pocket projection.</p>
+
+        <h3>6. Educational Purposes</h3>
         <p><b>Scenario:</b> Teaching students about protein-ligand interactions.</p>
         <p><b>How juProt Helps:</b> Provides an easy-to-use tool for students to explore differential interactions without complex software or scripting.</p>
 
@@ -500,10 +505,10 @@ module JuProtGUI
  
     route("/about") do
      html("""
-     <!DOCTYPE html><html><head><title>About juProt</title><link rel="icon" href="/img/favicon.ico" type="image/x-icon"><style>body{font-family:Arial,sans-serif;margin:40px;background-color:#f4f7f6;color:#333}.container{max-width:800px;margin:auto;background-color:#fff;padding:20px 40px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,0.1)}h1,h2{color:#0056b3}h1{text-align:center;margin-bottom:30px}h2{margin-top:25px;border-bottom:1px solid #eee;padding-bottom:5px}p,li{line-height:1.6}a{color:#007bff;text-decoration:none}a:hover{text-decoration:underline}.footer-link{text-align:center;margin-top:30px}blockquote{background:#e9ecef;border-left:5px solid #007bff;padding:15px;margin:20px 0;font-style:italic}footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid #eee;font-size:0.9em;color:#6c757d}</style></head><body><div class="container">
+     <!DOCTYPE html><html><head><title>About juProt</title><link rel="icon" href="/img/favicon.ico" type="image/x-icon"><style>body{font-family:Arial,sans-serif;margin:40px;background-color:#f4f7f6;color:#333}.container{max-width:800px;margin:auto;background-color:#fff;padding:20px 40px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,0.1)}h1,h2{color:#0056b3}h1{text-align:center;margin-bottom:30px}h2{margin-top:25px;border-bottom:1px solid #eee;padding-bottom:5px}p,li{line-height:1.6}a{color:#007bff;text-decoration:none}a:hover{text-decoration:underline}.footer-link{text-align:center;margin-top:30px}code{background-color:#e9ecef;padding:2px 4px;border-radius:3px;font-family:monospace}blockquote{background:#e9ecef;border-left:5px solid #007bff;padding:15px;margin:20px 0;font-style:italic}footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid #eee;font-size:0.9em;color:#6c757d}</style></head><body><div class="container">
      <div style="text-align:center;margin-bottom:20px"><img src="/img/juProt_logo.png" alt="JuProt Logo" style="max-height:70px;margin-top:10px"></div>
      <h1>About juProt</h1>
-     <p><b>juProt</b> is an open-source standalone application designed to facilitate the rapid and user-friendly comparative analysis of protein-ligand interaction networks, covering the complete spectrum of non-covalent interactions.</p>
+     <p><b>juProt</b> is an open-source web application (<a href="https://juprot.info/" target="_blank"><code>https://juprot.info/</code></a>) designed to facilitate the rapid and user-friendly comparative analysis of protein-ligand interaction networks, covering the complete spectrum of non-covalent interactions.</p>
 
      <h2>Motivation</h2>
      <p>While powerful tools exist for analyzing interactions in a single complex, comparing these interactions across two different complexes often requires manual scripting. juProt automates this process, making comparative interaction analysis accessible to a broader range of researchers.</p>
@@ -516,6 +521,9 @@ module JuProtGUI
          <li>Upload of PDB files or direct fetch via PDB ID.</li>
          <li>Automated identification of ligands.</li>
          <li>Detection of the full non-covalent interactome (H-bonds, Hydrophobic, Salt Bridges, etc.).</li>
+         <li>Monosaccharide / ligand subunit and exact atom-level interaction resolution (with bond distances in &Aring;).</li>
+         <li>Automatic OpenBabel sugar-ring detection for merged docked glycans (e.g., AutoDock Vina <code>UNL</code> outputs).</li>
+         <li>Multi-site / multivalent binding site support (individual site or aggregate &ldquo;ALL sites&rdquo; analysis) and branched multi-unit 2D spatial pocket projections.</li>
          <li>Generation of:
              <ul>
                  <li>A comparative summary table (CSV).</li>
