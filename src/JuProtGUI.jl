@@ -241,7 +241,7 @@ module JuProtGUI
 
         <div class=container>
             <div style=text-align:center;margin-bottom:20px><img src=/img/juProt_logo.png alt="JuProt Logo" style=max-height:70px;margin-top:10px></div>
-            <h1>juProt: Protein-Ligand Interaction Analyzer</h1>
+            <h1>juProt <span style="display:inline-block;background:#007bff;color:#fff;font-size:0.52em;padding:2px 8px;border-radius:12px;vertical-align:middle;margin:0 2px;">v3</span>: Protein-Ligand Interaction Analyzer</h1>
             <p style="text-align:center;color:#666">Comparative analysis of the complete protein-ligand interactome.</p>
             <form action=/select-ligands method=post enctype=multipart/form-data onsubmit="return validateForm()">
                 <div class=form-group>
@@ -266,11 +266,10 @@ module JuProtGUI
         </div>
 
         <footer>
-    <p>Developed by<br>
+    <p>Developed and Maintained by<br>
     <a href="https://www.drpaul.cc/" target="_blank">Dr. Benedict Christopher Paul</a><br>
-    <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a><br>
-    <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a><br>
-    <a href="https://www.linkedin.com/in/surya-s-09b655166/" target="_blank">Surya Sekaran, [PhD]
+    <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a>, MSc Biotechnology<br>
+    <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology
     </p>
 </footer>
 
@@ -352,11 +351,10 @@ module JuProtGUI
                 </div>
 
                 <footer>
-    <p>Developed by<br>
+    <p>Developed and Maintained by<br>
     <a href="https://www.drpaul.cc/" target="_blank">Dr. Benedict Christopher Paul</a><br>
-    <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a><br>
-    <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a><br>
-    <a href="https://www.linkedin.com/in/surya-s-09b655166/" target="_blank">Surya Sekaran, [PhD]
+    <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a>, MSc Biotechnology<br>
+    <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology
     </p>
 </footer>
             </body></html>"""
@@ -403,11 +401,10 @@ module JuProtGUI
         </div>
         
         <footer>
-    <p>Developed by<br>
+    <p>Developed and Maintained by<br>
     <a href="https://www.drpaul.cc/" target="_blank">Dr. Benedict Christopher Paul</a><br>
-    <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a><br>
-    <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a><br>
-    <a href="https://www.linkedin.com/in/surya-s-09b655166/" target="_blank">Surya Sekaran, [PhD]
+    <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a>, MSc Biotechnology<br>
+    <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology
     </p>
 </footer>
 
@@ -491,11 +488,10 @@ module JuProtGUI
         <div class="footer-link"><p><a href="/">Back to Home</a></p></div>
     </div>
     <footer>
-        <p>Developed by<br>
+        <p>Developed and Maintained by<br>
         <a href="https://www.drpaul.cc/" target="_blank">Dr. Benedict Christopher Paul</a><br>
         <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a>, MSc Biotechnology<br>
-        <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology<br>
-        Surya Sekaran, [PhD]
+        <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology
         </p>
     </footer>
 </body>
@@ -536,11 +532,10 @@ module JuProtGUI
      </ul>
 
      <h2>Development Team</h2>
-     <p>juProt was conceived and developed by:<br>
+     <p>juProt was conceived, developed, and maintained by:<br>
      <a href="https://www.drpaul.cc/" target="_blank">Dr. Benedict Christopher Paul</a><br>
      <a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a>, MSc Biotechnology<br>
-     <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology<br>
-     Surya Sekaran, [PhD]</p>
+     <a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology</p>
      
      <p>We also acknowledge the developers of the core libraries used in juProt, including Julia, Genie.jl, PythonCall.jl, PLIP, OpenBabel, and Plots.jl.</p>
 
@@ -556,7 +551,7 @@ module JuProtGUI
 
      <div class="footer-link"><p><a href="/">Back to Home</a></p></div>
      </div>
-     <footer><p>Developed by<br><a href="https://www.drpaul.cc/" target="_blank">Dr. Benedict Christopher Paul</a><br><a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a>, MSc Biotechnology<br><a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology<br>Surya Sekaran, [PhD]</p></footer>
+     <footer><p>Developed and Maintained by<br><a href="https://www.drpaul.cc/" target="_blank">Dr. Benedict Christopher Paul</a><br><a href="https://deepakshankar810.github.io/portfolio/" target="_blank">Deepak S P</a>, MSc Biotechnology<br><a href="https://siva1106.github.io/website/" target="_blank">Siva V</a>, MSc Biotechnology</p></footer>
      </body></html>
      """, forceparse=false)
     end
